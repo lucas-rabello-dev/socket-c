@@ -1,7 +1,9 @@
 #include "../include/socketutils.h"
 #include <stdio.h>
 #include <sys/socket.h>
+#include <sys/types.h>
 #include <unistd.h>
+#include <string.h>
 
 #define PORT 8080 
 
@@ -27,7 +29,12 @@ int main(void) {
 	int clientSocketFD = accept(serverSocketFD, (struct sockaddr *)&clientAddress, &clientAddressSize);
 	
 	char buffer[1024];
+	char name[] = "server";
 
+	char* line = NULL;
+	size_t line_size = 0;
+
+	printf("commands: exit -> to exit\n");
 	while (1) {
 		ssize_t amountRecived = recv(clientSocketFD, buffer, 1024, 0);
 
@@ -39,8 +46,17 @@ int main(void) {
 		if (amountRecived ==  0) {
 			break;
 		}
-	}
 
+		// input messages
+		printf("%s >>> ", name);
+		ssize_t charCount = getline(&line, &line_size, stdin);
+		if (charCount > 0) {
+			if (strcmp(line, "exit\n") == 0) {
+				break;
+			}
+			ssize_t amountWasSend = send(clientSocketFD, line, charCount, 0);
+		}
+	}
 	close(serverSocketFD);
 	shutdown(serverSocketFD, SHUT_RDWR);
 

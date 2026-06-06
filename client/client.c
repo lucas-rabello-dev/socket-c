@@ -22,22 +22,31 @@ int main(void) {
 	}
 
 	char* line = NULL;
-	size_t lineSize = 0; // initial value
+	size_t line_size = 0; // initial value
+	char name[] = "client";
+	char buffer[1024];
 
 	printf("commands: exit -> to exit\n");
-	printf("write your message: \n");
 	while (1) {	
-		ssize_t charCount = getline(&line, &lineSize, stdin);
+		printf("%s >>> ", name);
+		ssize_t charCount = getline(&line, &line_size, stdin);
 
 		if (charCount > 0) {
 			if (strcmp(line, "exit\n") == 0) {
 				break;
 			}
-
 			ssize_t amountWasSend = send(socketfd, line, charCount, 0);
+		}
+		ssize_t amountRecived = recv(socketfd, buffer, 1024, 0);
 
+		if (amountRecived > 0) {
+			buffer[amountRecived] = 0;
+			printf("Response was: %s\n", buffer);
 		}
 
+		if (amountRecived == 0) {
+			break;
+		}
 	}
 
 	close(socketfd);
